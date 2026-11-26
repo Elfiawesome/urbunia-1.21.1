@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.elfi.city.ChunkPainter;
+import dev.elfi.city.CityBiomes;
 import dev.elfi.city.CityRuntime;
 
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +30,9 @@ public abstract class ChunkGeneratorMixin {
         if (!runtime.isUrbanChunk(chunkX, chunkZ)) {
             return;
         }
-        new ChunkPainter(runtime, level, chunkX, chunkZ).paint();
-        ci.cancel();
+        if (!CityBiomes.apply(level, chunk)) {
+            new ChunkPainter(runtime, level, chunkX, chunkZ).paint();
+            ci.cancel();
+        }
     }
 }
