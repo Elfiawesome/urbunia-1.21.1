@@ -7,7 +7,7 @@ NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/subu
 - `.\gradlew.bat runClient` / `runServer` - dev game.
 - `.\gradlew.bat runData` - datagen into `src/generated/resources/`; succeeds with no providers.
 - `.\gradlew.bat runGameTestServer` - runs registered gametests; crashes by design when none exist.
-- No unit tests or lint tasks: `test` is NO-SOURCE. Add NeoForge gametests under the `urbunia` namespace (`neoforge.enabledGameTestNamespaces` is already set) and run them with `runGameTestServer`.
+- `.\gradlew.bat test` - runs the pure generator JUnit tests against committed golden TSV vectors in `src/test/resources/golden/`. Add NeoForge gametests under the `urbunia` namespace (`neoforge.enabledGameTestNamespaces` is already set) and run them with `runGameTestServer`.
 
 ## Project-specific quirks
 - Metadata source is `src/main/templates/META-INF/neoforge.mods.toml`; `${...}` placeholders come from `gradle.properties` and are expanded by `generateModMetadata`. Never edit the generated copy under `build/generated/sources/modMetadata`.
