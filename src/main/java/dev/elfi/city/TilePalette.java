@@ -7,7 +7,13 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class TilePalette {
+    private static final BlockState FOUNDATION = Blocks.SMOOTH_STONE.defaultBlockState();
+
     private TilePalette() {
+    }
+
+    public static BlockState foundation() {
+        return FOUNDATION;
     }
 
     public static BlockState blockFor(int tile, int variant) {
@@ -29,7 +35,6 @@ public final class TilePalette {
             case Tiles.PLOT_LAWN -> Blocks.GRASS_BLOCK.defaultBlockState();
             case Tiles.PLOT_PAVED -> Blocks.SMOOTH_STONE.defaultBlockState();
             case Tiles.PLOT_YARD -> Blocks.GRAVEL.defaultBlockState();
-            case Tiles.TREE -> Blocks.GRASS_BLOCK.defaultBlockState();
             case Tiles.WALL -> Blocks.DEEPSLATE_TILES.defaultBlockState();
             case Tiles.FLOOR -> Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case Tiles.COURTYARD -> Blocks.GRASS_BLOCK.defaultBlockState();
@@ -59,28 +64,9 @@ public final class TilePalette {
 
     public static BlockState fillFor(int tile) {
         return switch (tile) {
-            case Tiles.PLOT_LAWN, Tiles.PLOT_PAVED, Tiles.PLOT_YARD, Tiles.COURTYARD, Tiles.PARK,
-                    Tiles.PATH, Tiles.PLAZA, Tiles.PARKING, Tiles.PARKING_LINE, Tiles.TREE,
-                    Tiles.POND, Tiles.FOUNTAIN -> Blocks.DIRT.defaultBlockState();
             case Tiles.BRIDGE, Tiles.BRIDGE_RAIL, Tiles.WHEAT, Tiles.CROP,
                     Tiles.SOIL, Tiles.PASTURE, Tiles.HEDGE -> null;
-            default -> Blocks.STONE.defaultBlockState();
-        };
-    }
-
-    public static int clearAbove(int tile) {
-        return switch (tile) {
-            case Tiles.WALL, Tiles.FLOOR -> 16;
-            case Tiles.BRIDGE_RAIL -> 3;
-            case Tiles.HIGHWAY, Tiles.HIGHWAY_LINE, Tiles.MEDIAN, Tiles.SHOULDER, Tiles.MAIN_ROAD,
-                    Tiles.ROAD_LINE, Tiles.AVENUE, Tiles.STREET, Tiles.LANE, Tiles.PAVEMENT,
-                    Tiles.CROSSWALK, Tiles.BRIDGE -> 12;
-            case Tiles.ISLAND -> 4;
-            case Tiles.PLOT_LAWN, Tiles.PLOT_PAVED, Tiles.PLOT_YARD, Tiles.COURTYARD, Tiles.PARK,
-                    Tiles.PATH, Tiles.PLAZA, Tiles.PARKING, Tiles.PARKING_LINE, Tiles.TREE -> 16;
-            case Tiles.POND, Tiles.FOUNTAIN -> 4;
-            case Tiles.WHEAT, Tiles.CROP, Tiles.SOIL, Tiles.PASTURE, Tiles.HEDGE -> 20;
-            default -> 0;
+            default -> FOUNDATION;
         };
     }
 }

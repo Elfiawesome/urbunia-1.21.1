@@ -15,6 +15,8 @@ public final class ReferenceWorld {
     private int[] sB = new int[0];
 
     private final Scan R = new Scan();
+    private Streets.Quad lastQuad;
+    private boolean lastSafe;
     private int oT;
     private int oV;
     private int oB;
@@ -43,6 +45,29 @@ public final class ReferenceWorld {
         int[] v = new int[1];
         sample(x, y, 1, 1, t, v);
         return new Tile(t[0], v[0]);
+    }
+
+    private Streets.Quad locate(double x, double y) {
+        Streets.Quad last = lastQuad;
+        if (last != null && x >= last.x0 && x <= last.x1 && y >= last.y0 && y <= last.y1
+                && Streets.pip(last.poly, x, y)) {
+            if (lastSafe) {
+                return last;
+            }
+            boolean safe = true;
+            for (int dj = -1; dj <= 1 && safe; dj++) {
+                for (int di = -1; di <= 1 && safe; di++) {
+                    safe = st.quad(last.i + di, last.j + dj).cvx;
+                }
+            }
+            if (safe) {
+                lastSafe = true;
+                return last;
+            }
+        }
+        lastQuad = st.locate(x, y);
+        lastSafe = false;
+        return lastQuad;
     }
 
     public RoadHit roadAt(double x, double y) {
@@ -82,7 +107,7 @@ public final class ReferenceWorld {
             }
         }
 
-        Streets.Quad q = st.locate(x, y);
+        Streets.Quad q = locate(x, y);
         if (q != null) {
             Streets.LocalCtx c = st.ctx(q);
             if (!c.segs.isEmpty()) {
@@ -163,7 +188,7 @@ public final class ReferenceWorld {
 
         Streets.Quad q = null;
         if (step < 8 && (!water || dens > -0.3)) {
-            q = st.locate(x, y);
+            q = locate(x, y);
             if (q != null) {
                 Streets.LocalCtx c = st.ctx(q);
                 if (!c.segs.isEmpty()) {
@@ -525,6 +550,16 @@ public final class ReferenceWorld {
             put(Tiles.FOREST, 0);
         } else {
             put(m.pD.n(x / 45 + 200, y / 45 + 200) > 0.12 ? Tiles.MEADOW : Tiles.GRASS, h & 3);
+        }
+    }
+
+    public void sampleFlat(double x0, double y0, int n, int[] outT, int[] outV) {
+        for (int j = 0, k = 0; j < n; j++) {
+            for (int i = 0; i < n; i++, k++) {
+                ev(x0 + i, y0 + j, 1);
+                outT[k] = oT;
+                outV[k] = oV;
+            }
         }
     }
 

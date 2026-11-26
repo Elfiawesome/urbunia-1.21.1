@@ -7,6 +7,7 @@ import dev.elfi.gen.Macro;
 import dev.elfi.gen.Terrain;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -30,6 +31,22 @@ public final class MinecraftTerrain implements Terrain, HeightSource {
 
     public int seaLevel() {
         return seaLevel;
+    }
+
+    public void primeChunk(WorldGenLevel world, int minX, int minZ) {
+        if (groundCache.size() > MAX_CACHE) {
+            groundCache.clear();
+        }
+        if (surfaceCache.size() > MAX_CACHE) {
+            surfaceCache.clear();
+        }
+        for (int z = minZ; z < minZ + 16; z++) {
+            for (int x = minX; x < minX + 16; x++) {
+                long key = key(x, z);
+                groundCache.put(key, world.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1);
+                surfaceCache.put(key, world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1);
+            }
+        }
     }
 
     public int groundTopY(int x, int z) {

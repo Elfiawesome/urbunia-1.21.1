@@ -23,8 +23,13 @@ public final class CityOverlayFeature extends Feature<NoneFeatureConfiguration> 
             return false;
         }
         BlockPos origin = context.origin();
+        int chunkX = origin.getX() >> 4;
+        int chunkZ = origin.getZ() >> 4;
         CityRuntime runtime = CityRuntime.forLevel(server);
-        new ChunkPainter(runtime, level, origin.getX() >> 4, origin.getZ() >> 4).paint();
+        if (!runtime.hasOverlayNear(chunkX, chunkZ)) {
+            return false;
+        }
+        new ChunkPainter(runtime, level, chunkX, chunkZ).paint();
         return true;
     }
 }
