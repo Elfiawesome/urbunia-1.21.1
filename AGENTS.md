@@ -14,6 +14,7 @@ NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/subu
 - `mod_id` in `gradle.properties` must stay in sync with `urbunia.MODID` / `@Mod`.
 - `src/main/resources/` exists with `pack.mcmeta` and `data/urbunia/`; `src/generated/resources` is also a resource root. Generated JSON there is not ignored and should be committed.
 - The in-game overlay is the `urbunia:city_overlay` placed feature, run in `top_layer_modification` via `data/urbunia/neoforge/biome_modifier/add_city_overlay.json`. It runs once per chunk and only writes that chunk; `CityRuntime` + `MinecraftTerrain` provide per-level vanilla base-height sea/land queries to the pure `dev.elfi.gen` core.
+- `ChunkGeneratorMixin` (`dev.elfi.mixin`) checks `CityRuntime.isUrbanChunk`; for urban chunks it runs `ChunkPainter` directly at `applyBiomeDecoration` HEAD and cancels vanilla features/structure-piece placement for that chunk. Non-urban chunks still use the placed feature. This is chunk-granular feature suppression, not terrain/carver suppression.
 - Root class is `src/main/java/dev/elfi/urbunia.java`: lowercase class in package `dev.elfi`. A `dev.elfi.urbunia` package cannot coexist with it (`javac: class ... clashes with package of same name`). Put new code in e.g. `dev.elfi.gen` / `dev.elfi.city`, or rename the root class first.
 - Keep `build/`, `run/`, and IDE folders out of git; `.gitignore` already covers them.
 

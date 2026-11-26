@@ -49,4 +49,10 @@ public final class CityRuntime {
         Macro.Bin bin = macro.bin(Math.floorDiv(x, Macro.BIN), Math.floorDiv(z, Macro.BIN));
         return !bin.segs.isEmpty() || !bin.setts.isEmpty() || !bin.rounds.isEmpty();
     }
+
+    public boolean isUrbanChunk(int chunkX, int chunkZ) {
+        int x = (chunkX << 4) + 8;
+        int z = (chunkZ << 4) + 8;
+        return macro.densityAt(x, z) > 0.02;
+    }
 }
