@@ -2,6 +2,7 @@ package dev.elfi.city;
 
 import java.util.concurrent.ConcurrentHashMap;
 
+import dev.elfi.gen.CityGrade;
 import dev.elfi.gen.Macro;
 import dev.elfi.gen.ReferenceWorld;
 import dev.elfi.gen.Streets;
@@ -19,6 +20,7 @@ public final class CityRuntime {
     public final MinecraftTerrain terrain;
     public final Macro macro;
     public final Streets streets;
+    public final CityGrade grade;
 
     private CityRuntime(ServerLevel level) {
         this.worldSeed = level.getSeed();
@@ -26,6 +28,7 @@ public final class CityRuntime {
         this.terrain = new MinecraftTerrain(level);
         this.macro = new Macro(seed, terrain);
         this.streets = new Streets(macro);
+        this.grade = new CityGrade(terrain);
     }
 
     public static CityRuntime forLevel(ServerLevel level) {

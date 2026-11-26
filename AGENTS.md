@@ -1,6 +1,6 @@
 # urbunia - agent notes
 
-NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/suburbs on vanilla overworld terrain. Java 21, NeoForge 21.1.268, Parchment 2024.11.17, Gradle 9.2.1, ModDevGradle 2.0.148. Mod id `urbunia`, group `dev.elfi`. The Java side has the pure generator port with golden tests and a flat in-game overlay feature; 3D grade/buildings and data-driven registries are still pending.
+NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/suburbs on vanilla overworld terrain. Java 21, NeoForge 21.1.268, Parchment 2024.11.17, Gradle 9.2.1, ModDevGradle 2.0.148. Mod id `urbunia`, group `dev.elfi`. The Java side has the pure generator port with golden tests, an in-game overlay feature with per-column road/lot grading, and flat building-footprint previews; real 3D buildings and data-driven registries are still pending.
 
 ## Commands (Windows PowerShell; CI uses Linux `./gradlew`)
 - `.\gradlew.bat build` - compile + jar. This is exactly what CI runs (`.github/workflows/build.yml`, JDK 21).

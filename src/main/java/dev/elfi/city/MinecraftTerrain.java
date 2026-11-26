@@ -2,6 +2,7 @@ package dev.elfi.city;
 
 import java.util.concurrent.ConcurrentHashMap;
 
+import dev.elfi.gen.HeightSource;
 import dev.elfi.gen.Macro;
 import dev.elfi.gen.Terrain;
 
@@ -10,7 +11,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 
-public final class MinecraftTerrain implements Terrain {
+public final class MinecraftTerrain implements Terrain, HeightSource {
     private static final int MAX_CACHE = 1_000_000;
 
     private final ServerLevel level;

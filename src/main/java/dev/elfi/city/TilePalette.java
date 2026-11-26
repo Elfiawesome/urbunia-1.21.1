@@ -56,6 +56,16 @@ public final class TilePalette {
         };
     }
 
+    public static BlockState fillFor(int tile) {
+        return switch (tile) {
+            case Tiles.PLOT_LAWN, Tiles.PLOT_PAVED, Tiles.PLOT_YARD, Tiles.COURTYARD, Tiles.PARK,
+                    Tiles.PATH, Tiles.PLAZA, Tiles.PARKING, Tiles.PARKING_LINE -> Blocks.DIRT.defaultBlockState();
+            case Tiles.BRIDGE, Tiles.BRIDGE_RAIL, Tiles.POND, Tiles.FOUNTAIN, Tiles.WHEAT, Tiles.CROP,
+                    Tiles.SOIL, Tiles.PASTURE, Tiles.HEDGE -> null;
+            default -> Blocks.STONE.defaultBlockState();
+        };
+    }
+
     public static int clearAbove(int tile) {
         return switch (tile) {
             case Tiles.WALL, Tiles.FLOOR -> 6;

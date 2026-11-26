@@ -45,6 +45,77 @@ public final class ReferenceWorld {
         return new Tile(t[0], v[0]);
     }
 
+    public RoadHit roadAt(double x, double y) {
+        Macro.Bin bin = m.bin((int) Math.floor(x / Macro.BIN), (int) Math.floor(y / Macro.BIN));
+        R.edge = 99;
+        R.cls = 9;
+        R.seg = null;
+        R.d = 0;
+        R.t = 0;
+        R.id = 0;
+        R.multi = false;
+        R.nCls = 9;
+        R.nearSeg = null;
+        R.nearT = 0;
+        R.nearD = 0;
+
+        if (!bin.segs.isEmpty()) {
+            scan(bin.segs, x, y, 0);
+        }
+        for (Macro.Round r : bin.rounds) {
+            double d = Math.hypot(x - r.x, y - r.y);
+            if (d < r.ri) {
+                return new RoadHit(9, null, 0, d, 1, null, 0, 0, false, null, null);
+            }
+            double ee = d - r.ro;
+            if (ee < R.edge) {
+                R.edge = ee;
+                R.nCls = 1;
+                R.nearSeg = null;
+            }
+            if (ee < 0) {
+                R.multi = true;
+                if (R.cls > 1) {
+                    R.cls = 1;
+                    R.seg = null;
+                }
+            }
+        }
+
+        Streets.Quad q = st.locate(x, y);
+        if (q != null) {
+            Streets.LocalCtx c = st.ctx(q);
+            if (!c.segs.isEmpty()) {
+                scan(c.segs, x, y, 0);
+            }
+            for (int i = 0; i < c.bulbs.length; i += 2) {
+                double ee = Math.hypot(x - c.bulbs[i], y - c.bulbs[i + 1]) - 3.1;
+                if (ee < R.edge) {
+                    R.edge = ee;
+                    R.nCls = 4;
+                    R.nearSeg = null;
+                }
+                if (ee < 0 && R.cls > 4) {
+                    R.cls = 4;
+                    R.seg = null;
+                }
+            }
+        }
+        Streets.Lot lot = null;
+        if (q != null && q.kind == 1) {
+            for (Streets.Lot candidate : q.lots) {
+                if (Streets.pip(candidate.poly, x, y)) {
+                    lot = candidate;
+                    break;
+                }
+            }
+            if (lot == null && !q.lots.isEmpty()) {
+                lot = q.lots.get(0);
+            }
+        }
+        return new RoadHit(R.cls, R.seg, R.t, R.edge, R.nCls, R.nearSeg, R.nearT, R.nearD, R.multi, q, lot);
+    }
+
     private void ev(double x, double y, int step) {
         Macro m = this.m;
         Macro.Bin bin = m.bin((int) Math.floor(x / Macro.BIN), (int) Math.floor(y / Macro.BIN));
@@ -61,6 +132,9 @@ public final class ReferenceWorld {
         R.id = 0;
         R.multi = false;
         R.nCls = 9;
+        R.nearSeg = null;
+        R.nearT = 0;
+        R.nearD = 0;
 
         if (!bin.segs.isEmpty()) {
             scan(bin.segs, x, y, minHW);
@@ -235,6 +309,9 @@ public final class ReferenceWorld {
             if (e < R.edge) {
                 R.edge = e;
                 R.nCls = s.cls;
+                R.nearSeg = s;
+                R.nearT = t;
+                R.nearD = d;
             }
             if (e < 0) {
                 if (R.id == 0) {
@@ -540,6 +617,17 @@ public final class ReferenceWorld {
     public record Tile(int tile, int variant) {
     }
 
+    public record RoadHit(int cls, Macro.Seg seg, double t, double edge, int nearCls, Macro.Seg nearSeg,
+                          double nearT, double nearD, boolean multi, Streets.Quad quad, Streets.Lot lot) {
+        public Macro.Seg bestSeg() {
+            return seg != null ? seg : nearSeg;
+        }
+
+        public double bestT() {
+            return seg != null ? t : nearT;
+        }
+    }
+
     private static final class Scan {
         double edge;
         int cls;
@@ -549,5 +637,8 @@ public final class ReferenceWorld {
         double id;
         boolean multi;
         int nCls;
+        Macro.Seg nearSeg;
+        double nearT;
+        double nearD;
     }
 }
