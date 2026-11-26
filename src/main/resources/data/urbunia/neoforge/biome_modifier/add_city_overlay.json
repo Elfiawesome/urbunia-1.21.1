@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "urbunia:city_overlay"
+  ],
+  "step": "top_layer_modification"
+}

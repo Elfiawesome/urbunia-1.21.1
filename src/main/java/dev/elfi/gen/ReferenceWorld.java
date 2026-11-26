@@ -22,9 +22,13 @@ public final class ReferenceWorld {
     private int oGV;
 
     public ReferenceWorld(int seed) {
+        this(seed, new Macro(seed), null);
+    }
+
+    public ReferenceWorld(int seed, Macro m, Streets st) {
         this.seed = seed;
-        this.m = new Macro(seed);
-        this.st = new Streets(m);
+        this.m = m;
+        this.st = st != null ? st : new Streets(m);
     }
 
     public void trim() {

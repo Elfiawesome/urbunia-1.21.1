@@ -1,6 +1,6 @@
 # urbunia - agent notes
 
-NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/suburbs on vanilla overworld terrain. Java 21, NeoForge 21.1.268, Parchment 2024.11.17, Gradle 9.2.1, ModDevGradle 2.0.148. Mod id `urbunia`, group `dev.elfi`. The Java side is still the empty MDK shell; only the TypeScript reference implements the generator.
+NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/suburbs on vanilla overworld terrain. Java 21, NeoForge 21.1.268, Parchment 2024.11.17, Gradle 9.2.1, ModDevGradle 2.0.148. Mod id `urbunia`, group `dev.elfi`. The Java side has the pure generator port with golden tests and a flat in-game overlay feature; 3D grade/buildings and data-driven registries are still pending.
 
 ## Commands (Windows PowerShell; CI uses Linux `./gradlew`)
 - `.\gradlew.bat build` - compile + jar. This is exactly what CI runs (`.github/workflows/build.yml`, JDK 21).
@@ -12,7 +12,8 @@ NeoForge 1.21.1 worldgen mod that overlays infinite procedural cities/towns/subu
 ## Project-specific quirks
 - Metadata source is `src/main/templates/META-INF/neoforge.mods.toml`; `${...}` placeholders come from `gradle.properties` and are expanded by `generateModMetadata`. Never edit the generated copy under `build/generated/sources/modMetadata`.
 - `mod_id` in `gradle.properties` must stay in sync with `urbunia.MODID` / `@Mod`.
-- `src/main/resources/` does not exist yet. Create it (with `pack.mcmeta`, `assets/urbunia`, `data/urbunia`) before adding resources. `src/generated/resources` is already a resource root; generated JSON there is not ignored and should be committed.
+- `src/main/resources/` exists with `pack.mcmeta` and `data/urbunia/`; `src/generated/resources` is also a resource root. Generated JSON there is not ignored and should be committed.
+- The in-game overlay is the `urbunia:city_overlay` placed feature, run in `top_layer_modification` via `data/urbunia/neoforge/biome_modifier/add_city_overlay.json`. It runs once per chunk and only writes that chunk; `CityRuntime` + `MinecraftTerrain` provide per-level vanilla base-height sea/land queries to the pure `dev.elfi.gen` core.
 - Root class is `src/main/java/dev/elfi/urbunia.java`: lowercase class in package `dev.elfi`. A `dev.elfi.urbunia` package cannot coexist with it (`javac: class ... clashes with package of same name`). Put new code in e.g. `dev.elfi.gen` / `dev.elfi.city`, or rename the root class first.
 - Keep `build/`, `run/`, and IDE folders out of git; `.gitignore` already covers them.
 
