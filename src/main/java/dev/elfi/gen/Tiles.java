@@ -50,5 +50,4 @@ public final class Tiles {
     public static final int URBAN = 43;
 
     public static final int[] FIELD = {WHEAT, CROP, SOIL, PASTURE};
-    public static final String[] ROAD_CLASS = {"Highway", "Main road", "Country lane", "Avenue", "Street"};
 }

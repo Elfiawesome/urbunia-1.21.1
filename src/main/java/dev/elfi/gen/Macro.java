@@ -16,8 +16,6 @@ public final class Macro {
     public static final int ST_VILLAGE = 2;
     public static final int ST_TOWN = 3;
     public static final int ST_CITY = 4;
-    public static final String[] ST_NAMES = {"", "Hamlet", "Village", "Town", "City"};
-
     private static final String[] PRE = {
         "Ash", "Bel", "Cor", "Dun", "El", "Fen", "Gar", "Hol", "Ives", "Kel", "Lor", "Mar", "Nor", "Ox",
         "Pen", "Quar", "Rav", "Stan", "Thorn", "Ul", "Ver", "Wes", "Yar", "Brad", "Clay", "Wood", "Mill",
@@ -71,14 +69,16 @@ public final class Macro {
         return terrain.isLand(x, y);
     }
 
-    public int cacheSize() {
-        return bins.size();
+    public double continentalness(double x, double z) {
+        return terrain.continentalness(x, z);
     }
 
-    public void clear() {
-        cells.clear();
-        bins.clear();
-        roads.clear();
+    public double erosion(double x, double z) {
+        return terrain.erosion(x, z);
+    }
+
+    public double weirdness(double x, double z) {
+        return terrain.weirdness(x, z);
     }
 
     public double warpX(double x, double y) {
@@ -119,13 +119,21 @@ public final class Macro {
         Cell c = new Cell();
         int sd = seed;
 
-        double tr = Hash.rnd(sd ^ 0xa2, cx, cy);
+        double centerX = (cx + 0.5) * CELL;
+        double centerZ = (cy + 0.5) * CELL;
+        double continental = terrain.continentalness(centerX, centerZ);
+        double erosion = terrain.erosion(centerX, centerZ);
+        double weirdness = terrain.weirdness(centerX, centerZ);
+        double suitability = clamp(1.0 + 0.25 * continental - 0.2 * erosion + 0.1 * weirdness, 0.5, 1.5);
+        double tr = Math.min(1.0, Hash.rnd(sd ^ 0xa2, cx, cy) / suitability);
         int type = tr < 0.07 ? ST_CITY : tr < 0.3 ? ST_TOWN : tr < 0.72 ? ST_VILLAGE : ST_HAMLET;
         double rr = Hash.rnd(sd ^ 0xa3, cx, cy);
-        double r = type == ST_CITY ? 160 + 60 * rr
+        double baseRadius = type == ST_CITY ? 160 + 60 * rr
                 : type == ST_TOWN ? 85 + 30 * rr
                 : type == ST_VILLAGE ? 48 + 16 * rr
                 : 32 + 8 * rr;
+        double size = clamp(1.0 + 0.1 * continental - 0.1 * erosion, 0.75, 1.25);
+        double r = baseRadius * size;
 
         for (int t = 0; t < 6 && c.hub == null; t++) {
             double px = (cx + 0.18 + 0.64 * Hash.rnd(sd ^ (0xb0 + t), cx, cy)) * CELL;
@@ -404,6 +412,10 @@ public final class Macro {
         }
         out.sort(Comparator.comparingDouble(s -> Math.hypot(s.x - x, s.y - y)));
         return out;
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return value < min ? min : value > max ? max : value;
     }
 
     private static long ckey(int cx, int cy) {

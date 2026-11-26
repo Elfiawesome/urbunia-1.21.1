@@ -32,6 +32,56 @@ class CityGradeTest {
     }
 
     @Test
+    void segmentSlopeIsLimitedToOneBlockPerBlock() {
+        HeightSource height = new HeightSource() {
+            @Override
+            public int groundTopY(int x, int z) {
+                return x == 0 ? 0 : 20;
+            }
+
+            @Override
+            public int surfaceTopY(int x, int z) {
+                return groundTopY(x, z);
+            }
+
+            @Override
+            public int seaLevel() {
+                return 0;
+            }
+        };
+        CityGrade grade = new CityGrade(height);
+        Macro.Seg seg = Macro.mkSeg(0, 0, 10, 0, 1, 0, 1, 0);
+        assertEquals(5, grade.segmentY(seg, 0));
+        assertEquals(10, grade.segmentY(seg, 0.5));
+        assertEquals(15, grade.segmentY(seg, 1));
+    }
+
+    @Test
+    void segmentSlopeLimitPreservesDirection() {
+        HeightSource height = new HeightSource() {
+            @Override
+            public int groundTopY(int x, int z) {
+                return x == 0 ? 20 : 0;
+            }
+
+            @Override
+            public int surfaceTopY(int x, int z) {
+                return groundTopY(x, z);
+            }
+
+            @Override
+            public int seaLevel() {
+                return 0;
+            }
+        };
+        CityGrade grade = new CityGrade(height);
+        Macro.Seg seg = Macro.mkSeg(0, 0, 10, 0, 1, 0, 1, 0);
+        assertEquals(15, grade.segmentY(seg, 0));
+        assertEquals(10, grade.segmentY(seg, 0.5));
+        assertEquals(5, grade.segmentY(seg, 1));
+    }
+
+    @Test
     void roadHitUsesCoveredThenNearestThenTerrain() {
         HeightSource height = new HeightSource() {
             @Override
@@ -51,9 +101,9 @@ class CityGradeTest {
         };
         CityGrade grade = new CityGrade(height);
         Macro.Seg seg = Macro.mkSeg(0, 0, 10, 0, 1, 0, 1, 0);
-        ReferenceWorld.RoadHit covered = new ReferenceWorld.RoadHit(0, seg, 0.5, 0, 0, seg, 0.5, 0, false, null, null);
-        ReferenceWorld.RoadHit near = new ReferenceWorld.RoadHit(9, null, 0, 4, 4, seg, 1, 4, false, null, null);
-        ReferenceWorld.RoadHit none = new ReferenceWorld.RoadHit(9, null, 0, 99, 9, null, 0, 0, false, null, null);
+        ReferenceWorld.RoadHit covered = new ReferenceWorld.RoadHit(seg, 0.5, seg, 0.5, null);
+        ReferenceWorld.RoadHit near = new ReferenceWorld.RoadHit(null, 0, seg, 1, null);
+        ReferenceWorld.RoadHit none = new ReferenceWorld.RoadHit(null, 0, null, 0, null);
         assertEquals(69, grade.roadGrade(covered, 3, 0, false));
         assertEquals(74, grade.roadGrade(near, 3, 0, false));
         assertEquals(67, grade.roadGrade(none, 3, 0, false));
@@ -79,7 +129,7 @@ class CityGradeTest {
         };
         CityGrade grade = new CityGrade(height);
         Macro.Seg seg = Macro.mkSeg(0, 0, 10, 0, 1, 0, 1, 0);
-        ReferenceWorld.RoadHit hit = new ReferenceWorld.RoadHit(0, seg, 0.5, 0, 0, seg, 0.5, 0, false, null, null);
+        ReferenceWorld.RoadHit hit = new ReferenceWorld.RoadHit(seg, 0.5, seg, 0.5, null);
         assertEquals(62, grade.roadGrade(hit, 5, 0, true));
         assertEquals(40, grade.roadGrade(hit, 5, 0, false));
     }

@@ -33,13 +33,6 @@ public final class ReferenceWorld {
         this.st = st != null ? st : new Streets(m);
     }
 
-    public void trim() {
-        if (st.cacheSize() > 350000 || m.cacheSize() > 60000) {
-            st.clear();
-            m.clear();
-        }
-    }
-
     public Tile tileAt(double x, double y) {
         int[] t = new int[1];
         int[] v = new int[1];
@@ -82,7 +75,6 @@ public final class ReferenceWorld {
         R.nCls = 9;
         R.nearSeg = null;
         R.nearT = 0;
-        R.nearD = 0;
 
         if (!bin.segs.isEmpty()) {
             scan(bin.segs, x, y, 0);
@@ -90,7 +82,7 @@ public final class ReferenceWorld {
         for (Macro.Round r : bin.rounds) {
             double d = Math.hypot(x - r.x, y - r.y);
             if (d < r.ri) {
-                return new RoadHit(9, null, 0, d, 1, null, 0, 0, false, null, null);
+                return new RoadHit(null, 0, null, 0, null);
             }
             double ee = d - r.ro;
             if (ee < R.edge) {
@@ -138,7 +130,7 @@ public final class ReferenceWorld {
                 lot = q.lots.get(0);
             }
         }
-        return new RoadHit(R.cls, R.seg, R.t, R.edge, R.nCls, R.nearSeg, R.nearT, R.nearD, R.multi, q, lot);
+        return new RoadHit(R.seg, R.t, R.nearSeg, R.nearT, lot);
     }
 
     private void ev(double x, double y, int step) {
@@ -159,7 +151,6 @@ public final class ReferenceWorld {
         R.nCls = 9;
         R.nearSeg = null;
         R.nearT = 0;
-        R.nearD = 0;
 
         if (!bin.segs.isEmpty()) {
             scan(bin.segs, x, y, minHW);
@@ -336,7 +327,6 @@ public final class ReferenceWorld {
                 R.nCls = s.cls;
                 R.nearSeg = s;
                 R.nearT = t;
-                R.nearD = d;
             }
             if (e < 0) {
                 if (R.id == 0) {
@@ -652,8 +642,7 @@ public final class ReferenceWorld {
     public record Tile(int tile, int variant) {
     }
 
-    public record RoadHit(int cls, Macro.Seg seg, double t, double edge, int nearCls, Macro.Seg nearSeg,
-                          double nearT, double nearD, boolean multi, Streets.Quad quad, Streets.Lot lot) {
+    public record RoadHit(Macro.Seg seg, double t, Macro.Seg nearSeg, double nearT, Streets.Lot lot) {
         public Macro.Seg bestSeg() {
             return seg != null ? seg : nearSeg;
         }
@@ -674,6 +663,5 @@ public final class ReferenceWorld {
         int nCls;
         Macro.Seg nearSeg;
         double nearT;
-        double nearD;
     }
 }

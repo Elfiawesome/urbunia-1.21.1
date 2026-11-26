@@ -1,19 +1,30 @@
 package dev.elfi.gen;
 
 public final class CityGrade {
+    private static final double MAX_STEP_PER_BLOCK = 1.0;
+
     private final HeightSource height;
 
     public CityGrade(HeightSource height) {
         this.height = height;
     }
 
-    public int endpointY(double x, double z) {
+    private int endpointY(double x, double z) {
         return height.groundTopY((int) Math.round(x), (int) Math.round(z));
     }
 
     public int segmentY(Macro.Seg seg, double t) {
         double y0 = endpointY(seg.ax, seg.ay);
         double y1 = endpointY(seg.ax + seg.dx, seg.ay + seg.dy);
+        double maxDelta = seg.len * MAX_STEP_PER_BLOCK;
+        double delta = y1 - y0;
+        if (Math.abs(delta) > maxDelta) {
+            double mid = (y0 + y1) / 2;
+            double half = maxDelta / 2;
+            double sign = Math.signum(delta);
+            y0 = mid - sign * half;
+            y1 = mid + sign * half;
+        }
         return (int) Math.round(y0 + (y1 - y0) * t);
     }
 
@@ -36,9 +47,5 @@ public final class CityGrade {
         int min = surface - maxDelta;
         int max = surface + maxDelta;
         return grade < min ? min : grade > max ? max : grade;
-    }
-
-    public int terrainY(int x, int z) {
-        return height.surfaceTopY(x, z);
     }
 }

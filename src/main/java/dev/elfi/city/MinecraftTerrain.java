@@ -9,7 +9,9 @@ import dev.elfi.gen.Terrain;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 
 public final class MinecraftTerrain implements Terrain, HeightSource {
@@ -18,14 +20,17 @@ public final class MinecraftTerrain implements Terrain, HeightSource {
     private final ServerLevel level;
     private final ChunkGenerator generator;
     private final RandomState randomState;
+    private final NoiseRouter router;
     private final int seaLevel;
     private final ConcurrentHashMap<Long, Integer> groundCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Integer> surfaceCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Climate> climateCache = new ConcurrentHashMap<>();
 
     public MinecraftTerrain(ServerLevel level) {
         this.level = level;
         this.generator = level.getChunkSource().getGenerator();
         this.randomState = level.getChunkSource().randomState();
+        this.router = randomState.router();
         this.seaLevel = generator.getSeaLevel();
     }
 
@@ -96,6 +101,44 @@ public final class MinecraftTerrain implements Terrain, HeightSource {
     @Override
     public boolean isLand(double x, double y) {
         return elev(x, y) > Macro.SEA + 0.03;
+    }
+
+    @Override
+    public double continentalness(double x, double z) {
+        return climate(x, z).continentalness();
+    }
+
+    @Override
+    public double erosion(double x, double z) {
+        return climate(x, z).erosion();
+    }
+
+    @Override
+    public double weirdness(double x, double z) {
+        return climate(x, z).weirdness();
+    }
+
+    private Climate climate(double x, double z) {
+        int ix = (int) Math.floor(x);
+        int iz = (int) Math.floor(z);
+        Long key = key(ix, iz);
+        Climate cached = climateCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        if (climateCache.size() > MAX_CACHE) {
+            climateCache.clear();
+        }
+        DensityFunction.SinglePointContext context = new DensityFunction.SinglePointContext(ix, seaLevel, iz);
+        Climate climate = new Climate(
+                router.continents().compute(context),
+                router.erosion().compute(context),
+                router.ridges().compute(context));
+        climateCache.put(key, climate);
+        return climate;
+    }
+
+    private record Climate(double continentalness, double erosion, double weirdness) {
     }
 
     private static long key(int x, int z) {

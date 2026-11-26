@@ -62,11 +62,4 @@ public final class TilePalette {
         };
     }
 
-    public static BlockState fillFor(int tile) {
-        return switch (tile) {
-            case Tiles.BRIDGE, Tiles.BRIDGE_RAIL, Tiles.WHEAT, Tiles.CROP,
-                    Tiles.SOIL, Tiles.PASTURE, Tiles.HEDGE -> null;
-            default -> FOUNDATION;
-        };
-    }
 }

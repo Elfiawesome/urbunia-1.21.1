@@ -15,15 +15,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 public final class CityRuntime {
     private static final ConcurrentHashMap<ResourceKey<Level>, CityRuntime> BY_DIMENSION = new ConcurrentHashMap<>();
 
-    public final long worldSeed;
-    public final int seed;
+    private final int seed;
     public final MinecraftTerrain terrain;
     public final Macro macro;
     public final Streets streets;
     public final CityGrade grade;
 
     private CityRuntime(ServerLevel level) {
-        this.worldSeed = level.getSeed();
+        long worldSeed = level.getSeed();
         this.seed = (int) (worldSeed ^ (worldSeed >>> 32));
         this.terrain = new MinecraftTerrain(level);
         this.macro = new Macro(seed, terrain);

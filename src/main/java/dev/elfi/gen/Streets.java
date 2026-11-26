@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class Streets {
-    public static final String[] ZONE_NAMES = {"Suburb", "Inner district", "Centre", "Industrial"};
-
     private static final int[] DI = {0, 1, -1, 0, 0, 1, -1, 1, -1};
     private static final int[] DJ = {0, 0, 0, 1, -1, 1, 1, -1, -1};
 
@@ -21,20 +19,6 @@ public final class Streets {
 
     public Streets(Macro m) {
         this.m = m;
-    }
-
-    public int cacheSize() {
-        return nodes.size();
-    }
-
-    public void clear() {
-        nodes.clear();
-        baseC.clear();
-        edgeC.clear();
-        segC.clear();
-        quads.clear();
-        diagC.clear();
-        diagS.clear();
     }
 
     public Node node(int i, int j) {
@@ -281,11 +265,12 @@ public final class Streets {
         if (dens > 0.02) {
             double r1 = (h & 0xffff) / 65536.0;
             int nSt = (st[0] >= 0 ? 1 : 0) + (st[1] >= 0 ? 1 : 0) + (st[2] >= 0 ? 1 : 0) + (st[3] >= 0 ? 1 : 0);
-            boolean ind = dens > 0.08 && dens < 0.5 && m.pF.n(cx / 150 + 400, cy / 150 + 400) > 0.3;
+            boolean ind = dens > 0.08 && dens < 0.5
+                    && m.pF.n(cx / 150 + 400, cy / 150 + 400) > 0.3 - 0.1 * m.erosion(cx, cy);
             q.zone = ind ? 3 : dens > 0.6 ? 2 : dens > 0.3 ? 1 : 0;
             q.kind = 1;
             if (nSt >= 3) {
-                if (r1 < 0.07) {
+                if (r1 < 0.07 + 0.03 * Math.max(0, m.weirdness(cx, cy))) {
                     q.kind = 2;
                 } else if (r1 < 0.1 && dens > 0.5) {
                     q.kind = 3;
